@@ -1,6 +1,6 @@
 ---
 name: kkiapay
-description: Integrate KKiaPay payments (mobile money & card, Benin and West Africa). Use when adding kkiapay, paiement, a payment widget / widget de paiement, verifying a transaction server-side, handling a kkiapay webhook, or moving from sandbox to production.
+description: Integrate KKiaPay payments (mobile money & card, Benin/West Africa). Use when integrating kkiapay / un paiement, verifying a transaction server-side, handling a kkiapay webhook, or going from sandbox to production.
 version: 1.0.0
 license: MIT
 author: Perempty <ckindji@gmail.com>
@@ -17,7 +17,22 @@ The client can lie. The widget's `success` event and a webhook payload are **sig
 - `status === "SUCCESS"`, **and**
 - the returned `amount` matches the amount expected for that order.
 
-Everything else in this skill serves this rule.
+## verify response shape
+
+```json
+{
+  "status": "SUCCESS",            // SUCCESS | FAILED
+  "type": "DEBIT",
+  "amount": 40,
+  "fees": 1,
+  "source": "MOBILE_MONEY",       // MOBILE_MONEY | WALLET | CARD
+  "transactionId": "0845058258857440",
+  "partnerId": "",                 // your order id if you passed one to the widget
+  "client": { "fullname": "John Doe", "phone": "22997000000", "email": "john.doe@gmail.com" }
+}
+```
+
+Use `partnerId`: pass your order id to the widget, read it back from the verify response to reconcile payment with order.
 
 ## Quickstart (minimal happy path)
 
@@ -77,23 +92,6 @@ In test mode, set `sandbox: true` everywhere (widget **and** server SDK). Sandbo
 4. **Webhook (optional, recommended)** — safety net if the client closes before step 3. Configure the URL and secret hash on the dashboard, validate the `x-kkiapay-secret` header, respond `2xx`, then **re-verify via `verify()`** before fulfilling. Details and payloads in [`references/webhooks.md`](references/webhooks.md). Done when a signed notification triggers a server verify and an idempotent delivery.
 
 5. **Go to production** — replace the sandbox keys with the live keys (client **and** server) and remove `sandbox: true` everywhere. Done when no test key and no `sandbox: true` remains, confirmed by searching the code.
-
-## verify response shape
-
-```json
-{
-  "status": "SUCCESS",            // SUCCESS | FAILED
-  "type": "DEBIT",
-  "amount": 40,
-  "fees": 1,
-  "source": "MOBILE_MONEY",       // MOBILE_MONEY | WALLET | CARD
-  "transactionId": "0845058258857440",
-  "partnerId": "",                 // your order id if you passed one to the widget
-  "client": { "fullname": "John Doe", "phone": "22997000000", "email": "john.doe@gmail.com" }
-}
-```
-
-Use `partnerId`: pass your order id to the widget, read it back from the verify response to reconcile payment with order.
 
 ## Mobile SDKs
 
